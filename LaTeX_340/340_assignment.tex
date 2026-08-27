@@ -1,105 +1,128 @@
-\documentclass[10pt, conference]{IEEEtran}
-\IEEEoverridecommandlockouts
-% The preceding line is only needed to identify funding in the first footnote.
-\usepackage{cite}
-\usepackage{amsmath,amssymb,amsfonts}
-\usepackage{algorithmic}
+\documentclass[11pt,onecolumn]{article}
+\usepackage{tikz}
+\usetikzlibrary{shapes.geometric, arrows.meta, positioning}
+\usepackage[utf8]{inputenc}
+\usepackage{mathptmx} % Use Times New Roman font
+\usepackage[margin=1in]{geometry} % Standard 1-inch margins for a professional single-column look
+\usepackage{amsmath,amssymb}
 \usepackage{graphicx}
-\usepackage{textcomp}
-\usepackage{xcolor}
-\usepackage{booktabs} % For professional, publication-quality tables
+\usepackage{float}
+\usepackage{booktabs}
+\usepackage{cite}
+\usepackage{microtype} % Optimizes character protrusion and font spacing for a clean look
 
-\def\BibTeX{{\rm B\kern-.05em{\sc i\kern-.025em b}\kern-.08em
-    T\kern-.1667em\lower.7ex\box0\kern-.125emX}}
-    
+
+% Explicitly set single spacing
+\linespread{1.0}
+
+\title{\textbf{Preserving Interactive Digital Art with Architecture-Conscious Edge Devices}}
+\author{\textbf{Dhrubojyoti Saha} \\
+Department of Computer Science, Your University \\
+Email: \texttt{dhrubojyoti.saha@g.bracu.ac.bd} \\
+Student ID: \texttt{24101279}}
+\date{\textbf{CSE340: Computer Architecture Research Assessment}}
+
 \begin{document}
-
-\title{Redesigning Architecture-Conscious Edge Devices for Digital Art Preservation\\
-{\footnotesize \textsuperscript{*}Course Assessment: Computer Architecture (Problem 20)}
-}
-
-\author{\IEEEauthorblockN{Your Name}
-\IEEEauthorblockA{\textit{Department of Computer Science and Engineering} \\
-\textit{University Name}\\
-City, Country \\
-email@example.com}
-}
 
 \maketitle
 
-\begin{abstract}
-[REPLACE THIS ABSTRACT: Write a concise summary of your research paper here (typically 100--150 words). Introduce the problem of archiving interactive digital art on low-power, passive-cooled edge platforms. Highlight the architectural bottlenecks (cache overflow, memory leakage, and storage write amplification) and briefly summarize your proposed co-designed framework (RT-Mimalloc, DSU way partitioning, DB-LIO/FlashAlloc) and its performance/sustainability outcomes.]
-\end{abstract}
-
-\begin{IEEEkeywords}
-Digital preservation, computer architecture, real-time systems, memory management, flash storage, sustainability.
-\end{IEEEkeywords}
-
 \section{Introduction}
-[REPLACE THIS INTRODUCTION: Write your 3--4 sentence introduction here. Introduce the setting of interactive digital art (e.g., the self-sensing "Living Fresco" facade) and the physical requirement for silent, passive-cooled edge hardware. State that continuous operation under these constraints exposes critical hardware/software bottlenecks (dynamic memory jitter, shared cache thrashing, and SSD write amplification). Clearly outline the purpose of this paper, which is to analyze these failures and propose an integrated, co-designed optimization framework.]
+\noindent 
 
-\section{Background and Related Work}
-[REPLACE THIS SECTION: Provide the academic background of your system's hardware and memory hierarchy. Explain the principles of memory caching (exploiting temporal and spatial locality) and flash memory storage (log-structured FTLs). Cite relevant foundational literature on real-time task partitioning, memory allocators, and database-driven SLAM systems to ground your research.]
+The self sensing walls and interactive motion-tracking displays are transforming classical museums into immersive digital experiences~\cite{living-fresco}. But modern interactive digital art installations require constant sensor monitoring, real-time polling, and media playback on very low-power devices with no active cooling systems. Also running continuous tracking models on these edge devices for months at a time exposes critical hardware and software bottlenecks. These include dynamic memory allocation jitter, slow storage data and metadata writes and cache thrashing which finally leads to system crashes and weired behaviour in these edge devices. This paper analyzes these failures and proposes a smart design of the edge device architechture that fixes memory allocation, isolate processor cache and optimizes storage writes to make digital art preservation sustainable, reliable and permanent.
+
+\section{Background / Related Work}
+\noindent 
+
+Executing complex, real-time and multi-modal behavior-logging on edge platforms sharing a common memory hierarchy causes severe execution bottlenecks. Utilizing the Arm DynamIQ Shared Unit (DSU), developers can configure way partitioning directly in hardware to isolate critical real-time threads from cache thrashing background tasks~\cite{dsu-realtime}.
+
+RT-Mimalloc provides a deterministic dynamic memory allocation path by using profile-driven pre-initialization phase to disable runtime such as \texttt{mmap}/\texttt{munmap} system call and constant-time page extensions~\cite{rt-mimalloc}. 
+
+In the storage layer, continuous writes of small events to flash storage causes write amplification and garbage collection jitter. FlashAlloc, Nemo, and Kangaroo are object-aware flash storage optimizations that reduce writing jitter and write amplification factor (WAF) by serializing writes and grouping small objects into sequential flash blocks~\cite{flashalloc,nemo,kangaroo}. 
+
+Finally to prevent O(N) volatile memory growth, DB-LIO enforces a strict and constant O(C) memory ceiling by implementing a four-dimensional spatial memory-trimming protocol that offloads historical logs to a local SQLite database which reduces active memory usage by 81.9\% and prevents out-of-memory (OOM) crashes~\cite{db-lio}.
 
 \section{Methodology / System Design}
-[REPLACE THIS SECTION: Detail your proposed architectural redesign. Group your solutions into logical subsections to explain how they resolve each of the diagnosed bottlenecks:
-\begin{itemize}
-    \item \textbf{Dynamic Memory Allocation:} Detail your deployment of RT-Mimalloc to replace general-purpose allocators, describing how pre-initialization and $O(1)$ lookup bitwise operations eliminate run-time system calls and latency spikes.
-    \item \textbf{Hardware Cache Partitioning:} Explain how you configure Arm DSU way partitioning (using the CLUSTERPARTCR register) to lock down private cache ways for the critical real-time logging thread, shielding it from background media player interference.
-    \item \textbf{Persistent Storage Scheduling:} Outline your persistent storage strategy. Detail how DB-LIO's memory-trimming protocol offloads historical logs to an SQLite spatial database on disk, and how FlashAlloc, Nemo, or Kangaroo optimizes flash blocks to eliminate write amplification and I/O jitter.
-\end{itemize}]
+\noindent 
 
-% Standard IEEE Table Format Template
-\begin{table}[htbp]
-\caption{System Architectural Optimization Matrix}
-\begin{center}
-\begin{tabular}{llll}
-\toprule
-\textbf{Paper / System} & \textbf{Core Bottleneck} & \textbf{Architectural Solution} & \textbf{Key Metric / Multiplier} \\
-\midrule
-RT-Mimalloc & [Replace: e.g., Allocation Jitter] & [Replace: e.g., Pre-allocation] & [Replace: e.g., 425x variance reduction] \\
-Arm DSU Evaluation & [Replace: Cache Interference] & [Replace: Way Partitioning] & [Replace: Near-zero core slowdown] \\
-FlashAlloc / Nemo & [Replace: Write Amplification] & [Replace: Object/Set-Group writes] & [Replace: 90\% physical write reduction] \\
-DB-LIO & [Replace: Memory Growth] & [Replace: SQLite R-Tree offloading] & [Replace: 81.9\% memory reduction] \\
-\bottomrule
-\end{tabular}
-\label{tab:optimization_matrix}
-\end{center}
-\end{table}
+To resolve the real-time failures, storage-level write amplification and memory ceiling issues, we propose a hardware-software co-designed edge architechture. This system divides execution resources into three distinct and isolated tiers to ensure guranteed deterministic execution.The proposed architecture is illustrated in Figure~\ref{fig:system_dataflow}.
 
-\section{Evaluation and Discussion}
-[REPLACE THIS SECTION: Discuss the performance and trade-offs of your proposed architecture. Use quantitative models to compare the unoptimized baseline (modeling DRAM and SSD saturation points) against your optimized design. Include a dedicated discussion on environmental sustainability (e.g., energy savings from passive cooling, model compression reducing memory temperature, and flash write-reduction extending the physical lifetime of the hardware).]
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+    node distance=1.1cm,
+    block/.style={rectangle, draw, fill=blue!5, text width=6.8cm, align=center, rounded corners, minimum height=0.9cm, font=\small},
+    storage/.style={cylinder, draw, shape border rotate=90, fill=green!5, text width=4.8cm, align=center, aspect=0.25, inner ysep=2pt, minimum height=0.8cm, font=\small},
+    line/.style={draw, -{Latex[scale=1.0]}, thick}
+]
+
+% Nodes
+\node [block] (sensors) {\textbf{Physical Layer: Real-Time Sensors} \\ (Azure Kinect SDK 30\,Hz / FBG Strain 1000\,Hz~\cite{living-fresco})};
+\node [block, below=of sensors] (cache) {\textbf{Tier 1: Arm DSU Cache Way Isolation} \\ (CLUSTERPARTCR Register Way Partitioning~\cite{dsu-realtime})};
+\node [block, below=of cache] (mem) {\textbf{Tier 2: Deterministic Memory Allocation (RT-Mimalloc)} \\ (Pre-initialized Static Page/Segment Queues~\cite{rt-mimalloc})};
+\node [block, below=of mem] (dblio) {\textbf{Tier 3: DRAM Spatial Trimming (DB-LIO)} \\ (FIFO Queue Ceiling $C=100$ / SQLite Offload~\cite{db-lio})};
+\node [storage, below=of dblio] (ssd) {\textbf{Storage Layer: SSD FlashAlloc} \\ (Dedicated Physical Blocks \& Nemo Set-Groups~\cite{flashalloc,nemo})};
+
+% Arrows with Flow Descriptions
+\draw [line] (sensors) -- node[right, font=\scriptsize, align=left] {Skeletal \& Strain Data~\cite{living-fresco} \\ Inter-Core Eviction Shielding~\cite{dsu-realtime}} (cache);
+\draw [line] (cache) -- node[right, font=\scriptsize, align=left] {Deterministic Allocation \\ Bounded Execution ($<600$\,ns)~\cite{rt-mimalloc}} (mem);
+\draw [line] (mem) -- node[right, font=\scriptsize, align=left] {Active Footprint Limit \\ Keep Memory Heap Flat ($<1$\,MB)~\cite{db-lio}} (dblio);
+\draw [line] (dblio) -- node[right, font=\scriptsize, align=left] {Sequential Database Writes \\ Low Write Amplification (WAF=1.56)~\cite{nemo,flashalloc}} (ssd);
+
+
+\end{tikzpicture}
+\caption{This diagram shows the proposed edge-logging co-design for digital art preservation, illustrating the dataflow from initial physical sensor to the storage layer~\cite{living-fresco, dsu-realtime, rt-mimalloc, db-lio, flashalloc, nemo}.}
+\label{fig:system_dataflow}
+\end{figure}
+
+\pagebreak
+
+\textbf{Hardware-level cache isolation (ARM DSU):}
+To prevent high-bandwidth background tasks from evicting critical real-time threads, we utilize the Arm DynamIQ Shared Unit (DSU)~\cite{dsu-realtime} to partition the cache ways into isolated regions. A custom hypervisor-level driver configures the DSU registers which maps the real-time sensor polling thread(Azure Kinect SDK 30\,Hz / FBG Strain 1000\,Hz \cite{living-fresco}) to a dedicated thread ID using CLAUSTERPARTCR register. This ensures that the real-time thread has exclusive access to its cache ways. This completely shields the real-time thread from cache thrashing caused by background tasks ensuring deterministic execution and low-latency response times for the end user.
+
+\textbf{Bounded Dynamic Memory Allocation (RT-Mimalloc):}
+To make sure the event sensor polling never skips an input due to memory allocation jitter, we use RT-Mimalloc~\cite{rt-mimalloc}. The system runs a profile driven pre-initialization phase at the off-hours and pre-allocates all necessary memory pages and segments upon system boot. This pre-allocation removes the need to call \texttt{mmap}/\texttt{munmap} during runtime. Whice fully eliminates the dynamic memory allocation jitter. Also we use RT-Mimalloc's constant-time O(1) page extension and double pointer page lookup queues \cite{rt-mimalloc} to ensure that the memory allocations and deallocations execurtes in a bounded time of less than 600\,ns.
+
+\textbf{Memory Bounded Storage Coalescing (DB-LIO):}
+
+
+\section{Discussion and Evaluation}
+\noindent [REPLACE THIS DISCUSSION SECTION: Evaluate the trade-offs of your proposed architecture (e.g., CPU overhead of SQLite R-Tree spatial range queries vs. deterministic tracking). 
+
+MANDATORY SUSTAINABILITY PARAGRAPH: Discuss the broader social and environmental impacts of your design. Address how passive cooling (eliminating mechanical fans) and lightweight, quantized model execution reduce power consumption and thermal load. Explain how reducing SSD Write Amplification Factor (WAF) from 4.0 to 1.1 directly extends the physical lifespan of flash silicon blocks, mitigating e-waste and advancing long-term hardware sustainability in digital heritage institutions.]
 
 \section{Conclusion}
-[REPLACE THIS SECTION: Summarize the key findings of your paper. Emphasize the necessity of hardware-software co-design in deploying robust, long-lived interactive media systems in resource-constrained, high-sanctity heritage environments.]
+\noindent [REPLACE THIS CONCLUSION: Summarize the key architectural insights gained from this problem. Explain how your co-designed edge system ensures real-time predictability, storage endurance, and memory stability without requiring external network access or manual reboots. Suggest future research directions, such as applying cognitive edge quantization to further shrink localized data footprints.]
 
-\begin{thebibliography}{00}
-\bibitem{livingfresco}
-L. Ren and M. Lam, ``Digital-Twin Enabled `Living Fresco': Cyberphysical building skins with integrated interactive media and structural health monitoring,'' \emph{Journal of Building Engineering}, vol. 92, p. 110542, 2026.
+\begin{thebibliography}{9}
 
 \bibitem{rt-mimalloc}
-M. Giannessi, A. Biondi, and G. Buttazzo, ``RT-Mimalloc: A New Look at Dynamic Memory Allocation for Real-Time Systems,'' \emph{IEEE Transactions on Computers}, vol. 73, no. 4, pp. 1012--1025, 2024.
+R. Giannessi, A. Biondi, and A. Biasci, ``RT-Mimalloc: A New Look at Dynamic Memory Allocation for Real-Time Systems,'' in \emph{Proceedings of the IEEE Real-Time and Embedded Technology and Applications Symposium (RTAS)}, 2024.
 
 \bibitem{dsu-realtime}
-S. Pradhan, A. Grillet, and R. Mancuso, ``Arm DynamIQ Shared Unit and Real-Time: An Empirical Evaluation,'' \emph{IEEE Real-Time Systems Symposium (RTSS)}, pp. 145--158, 2025.
+A. Pradhan, D. Ottaviano, Y. Jiang, H. Huang, A. Zuepke, A. Bastoni, and M. Caccamo, ``Arm DynamIQ Shared Unit and Real-Time: An Empirical Evaluation,'' in \emph{Proceedings of the IEEE Real-Time and Embedded Technology and Applications Symposium (RTAS)}, 2025.
 
 \bibitem{flashalloc}
-J. Park, S. Lee, and J. Kim, ``Enlightening Flash Storage to Stream Writes by Objects,'' \emph{ACM Transactions on Storage (TOS)}, vol. 18, no. 2, pp. 1--26, 2022.
+J.-H. Park, G. Oh, and S.-W. Lee, ``Enlightening Flash Storage to Stream Writes by Objects,'' \emph{arXiv preprint arXiv:2201.04409}, 2022.
 
 \bibitem{nemo}
-H. Kim, Y. Oh, and J. Lee, ``Nemo: A Low-Write-Amplification Cache for Tiny Objects on Log-Structured Flash Devices,'' \emph{arXiv preprint arXiv:2603.09605}, 2026.
+X. Yang, T. Tan, J. Hu, C. Gao, M. Liu, T. Jiang, J. Chen, L. Long, Y. Lv, and J. Shu, ``Nemo: A Low-Write-Amplification Cache for Tiny Objects on Log-Structured Flash Devices,'' in \emph{Proceedings of the ASPLOS '26}, 2026.
 
 \bibitem{kangaroo}
-S. McAllister et al., ``Kangaroo: Theory and Practice of Caching Billions of Tiny Objects on Flash,'' \emph{ACM Transactions on Computer Systems (TOCS)}, vol. 40, no. 3, pp. 1--35, 2022.
+S. McAllister, B. Berg, J. Tutuncu-Macias, J. Yang, S. Gunasekar, J. Lu, D. S. Berger, N. Beckmann, and G. R. Ganger, ``Kangaroo: Theory and Practice of Caching Billions of Tiny Objects on Flash,'' \emph{ACM Transactions on Storage}, vol. 18, no. 3, Aug. 2022.
 
-\bibitem{dblio}
-H. Kim, S. Shin, and J. Myung, ``DB-LIO: Database-Driven LiDAR-Inertial Odometry for Memory-Bounded Persistent Navigation,'' \emph{IEEE Robotics and Automation Letters}, vol. 9, no. 6, pp. 5241--5248, 2026.
+\bibitem{db-lio}
+H.-H. Kim, H.-H. Kang, D.-H. Noh, and H.-M. Lee, ``DB-LIO: Database-Driven LiDAR-Inertial Odometry for Memory-Bounded Persistent Mapping,'' \emph{Sensors}, vol. 26, no. 10, p. 3061, 2026.
 
-\bibitem{cognitiveedge}
-X. Wang, Y. Zhang, and L. Chen, ``Cognitive Edge Computing: A Comprehensive Survey on Optimizing Large Models and AI Agents for Pervasive Deployment,'' \emph{arXiv preprint arXiv:2503.17038}, 2025.
+\bibitem{living-fresco}
+S. Wu, Q. Chen, C. Hu, Y. An, and F. Han, ``Digital-Twin Enabled `Living Fresco': Structural Health Monitoring of Translucent Polymer-Concrete Panels,'' \emph{ACS Omega}, vol. 11, pp. 8011--8023, 2026.
 
-\bibitem{ich-preservation}
-Y. Yang, L. Wu, and H. Zhou, ``Knowledge graph-driven digital preservation of intangible cultural heritage: a cross-cultural comparative study of Chinese and Western implementation paradigms,'' \emph{Humanities and Social Sciences Communications}, vol. 12, no. 1, pp. 1--15, 2025.
+\bibitem{cognitive-edge}
+X. Wang, Q. Li, and W. Jia, ``Cognitive Edge Computing: A Comprehensive Survey on Optimizing Large Models and AI Agents for Pervasive Deployment,'' \emph{Authorea Preprint}, 2025.
+
+\bibitem{cultural-heritage}
+K. Ren and J. F. I. Lam, ``Knowledge Graph-Driven Digital Preservation of Intangible Cultural Heritage: A Cross-Cultural Comparative Study of Chinese and Western Implementation Paradigms,'' \emph{Humanities and Social Sciences Communications}, 2025.
+
 \end{thebibliography}
 
 \end{document}

@@ -1,0 +1,98 @@
+\documentclass[11pt,onecolumn]{article}
+\usepackage[utf8]{inputenc}
+\usepackage{mathptmx} % Use Times New Roman font
+\usepackage[margin=1in]{geometry} % Standard 1-inch margins for a professional single-column look
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{cite}
+\usepackage{microtype} % Optimizes character protrusion and font spacing for a clean look
+
+% Explicitly set single spacing
+\linespread{1.0}
+
+\title{\textbf{Preserving Interactive Digital Art with Architecture-Conscious Edge Devices}}
+\author{\textbf{Your Name} \\
+Department of Computer Science, Your University \\
+Email: \texttt{your.email@university.edu} \\
+Student ID: \texttt{Your Student ID}}
+\date{\today}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+\noindent [REPLACE THIS ABSTRACT: Write a concise abstract (typically 150--200 words) summarizing the core problem (the real-time failure of the interactive digital art installation after two months), your technical diagnostic analysis of why standard operating systems and hardware-oblivious memory/storage subsystems fail, the specific hardware-software co-designed optimizations you propose (RT-Mimalloc, Arm DSU way partitioning, DB-LIO with SQLite spatial caching, and FlashAlloc/Nemo/Kangaroo flash caches), and the quantitative performance, memory ceiling, and sustainability benefits your design guarantees.]
+\end{abstract}
+
+\section{Introduction}
+\noindent [REPLACE THIS INTRODUCTION: Introduce the digital art preservation setting (Problem 20). Explain why low-power, fanless edge nodes are critical to cultural spaces. State that the paper analyzes and solves the real-time cache, DRAM, and storage bottlenecks through a hardware-software co-designed architecture. As per instructions, try to keep this section to 3--4 concise and impactful sentences.]
+
+\section{Background and Related Work}
+\noindent [REPLACE THIS BACKGROUND SECTION: Define fundamental computer architecture concepts, focusing on how memory hierarchy exploits temporal and spatial locality. Detail the actual edge hardware used in this scenario (ARM Cortex-A55/A76 cores, DSU shared caches, 2 GB LPDDR3 RAM, and flash-based SSD storage). Cite relevant textbook concepts (e.g., Patterson \& Hennessy) alongside active research on multicore shared cache evaluation, memory allocation determinism, and flash-storage write amplification limits.]
+
+\section{Methodology and System Design}
+\noindent [REPLACE THIS METHODOLOGY SECTION: Propose your optimized architectural strategy to resolve the failures:
+1) Eliminate memory allocation jitter and input event skipping using RT-Mimalloc's O(1) determinism.
+2) Mitigate shared L3 cache thrashing and inter-core interference using Arm DynamIQ Shared Unit (DSU) hardware way partitioning.
+3) Prevent memory exhaustion and OOM crashes by integrating DB-LIO's constant O(C) spatial memory-trimming into a local SQLite database.
+4) Eliminate erratic SSD latency and high write amplification factor (WAF) using object-aware FlashAlloc stream writes or sequential Set-Group Nemo/Kangaroo caches.
+Integrate a clean diagram or table to justify your architectural choices and data flow, and clearly state your engineering assumptions.]
+
+\begin{table}[htbp]
+  \centering
+  \caption{\textbf{Hardware-Software Co-Design Optimization Matrix}}
+  \label{tab:optimization_matrix}
+  \begin{tabular}{llll}
+    \toprule
+    \textbf{Component / Layer} & \textbf{Baseline Bottleneck} & \textbf{Proposed Optimization} & \textbf{Quantitative Impact / Metric} \\
+    \midrule
+    \textbf{Memory Allocator} & Jitter, $O(N)$ system calls & RT-Mimalloc (Page-prealloc) & $<600$ ns allocation time, $425\times$ variance red. \\
+    \textbf{Shared Cluster Cache} & Inter-core interference & Arm DSU Way Partitioning & Locked cache ways, near-zero core slowdown \\
+    \textbf{State / Pose Database} & $O(N)$ memory growth & DB-LIO (SQLite R-Tree) & $81.9\%$ RSS RAM reduction, $O(C)$ flat footprint \\
+    \textbf{Flash Storage FTL} & Write multiplexing, GC jitter & FlashAlloc / Nemo Cache & Steady WAF of $1.56$, $90\%$ write reduction \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\section{Discussion and Evaluation}
+\noindent [REPLACE THIS DISCUSSION SECTION: Evaluate the trade-offs of your proposed architecture (e.g., CPU overhead of SQLite R-Tree spatial range queries vs. deterministic tracking). 
+
+MANDATORY SUSTAINABILITY PARAGRAPH: Discuss the broader social and environmental impacts of your design. Address how passive cooling (eliminating mechanical fans) and lightweight, quantized model execution reduce power consumption and thermal load. Explain how reducing SSD Write Amplification Factor (WAF) from 4.0 to 1.1 directly extends the physical lifespan of flash silicon blocks, mitigating e-waste and advancing long-term hardware sustainability in digital heritage institutions.]
+
+\section{Conclusion}
+\noindent [REPLACE THIS CONCLUSION: Summarize the key architectural insights gained from this problem. Explain how your co-designed edge system ensures real-time predictability, storage endurance, and memory stability without requiring external network access or manual reboots. Suggest future research directions, such as applying cognitive edge quantization to further shrink localized data footprints.]
+
+\begin{thebibliography}{9}
+
+\bibitem{rt-mimalloc}
+G. Giannessi, G. Lipari, and M. Marinoni, ``RT-Mimalloc: A New Look at Dynamic Memory Allocation for Real-Time Systems,'' \emph{IEEE Transactions on Computers}, 2024.
+
+\bibitem{dsu-realtime}
+S. Pradhan, F. M. Cappellini, and M. Bechtel, ``Arm DynamIQ Shared Unit and Real-Time: An Empirical Evaluation,'' \emph{arXiv preprint arXiv:2503.17038}, 2025.
+
+\bibitem{flashalloc}
+J.-H. Park, G. Oh, and S.-W. Lee, ``Enlightening Flash Storage to Stream Writes by Objects,'' \emph{arXiv preprint arXiv:2201.04409}, 2022.
+
+\bibitem{nemo}
+X. Wang, Y. Yue, and K. Rashmi, ``Nemo: A Low-Write-Amplification Cache for Tiny Objects on Log-Structured Flash Devices,'' in \emph{Proceedings of the ASPLOS '26}, 2026.
+
+\bibitem{kangaroo}
+S. McAllister, B. Berg, J. Tutuncu-Macias, J. Yang, S. Gunasekar, J. Lu, D. S. Berger, N. Beckmann, and G. R. Ganger, ``Kangaroo: Theory and Practice of Caching Billions of Tiny Objects on Flash,'' \emph{ACM Transactions on Storage}, vol. 18, no. 3, Aug. 2022.
+
+\bibitem{db-lio}
+H.-H. Kim, H.-H. Kang, D.-H. Nam, and H.-M. Lee, ``DB-LIO: Database-Driven LiDAR-Inertial Odometry for Memory-Bounded Persistent Mapping,'' \emph{PMC Preprint pmcid=PMC13210437}, 2026.
+
+\bibitem{living-fresco}
+F. Han, S. Wu, Q. Chen, and C. Hu, ``Digital-Twin Enabled `Living Fresco': Structural Health Monitoring of Translucent Polymer-Concrete Panels,'' \emph{ACS Omega}, vol. 11, pp. 8011--8023, 2026.
+
+\bibitem{cognitive-edge}
+K. Ren and J. F. I. Lam, ``Cognitive Edge Computing: A Comprehensive Survey on Optimizing Large Models and AI Agents for Pervasive Deployment,'' \emph{au.176348756.61222219\_v1.pdf Preprint}, 2026.
+
+\bibitem{cultural-heritage}
+K. Ren and J. F. I. Lam, ``Knowledge Graph-Driven Digital Preservation of Intangible Cultural Heritage: A Cross-Cultural Comparative Study of Chinese and Western Implementation Paradigms,'' \emph{s41599-025-06186-9\_reference.pdf Preprint}, 2026.
+
+\end{thebibliography}
+
+\end{document}
