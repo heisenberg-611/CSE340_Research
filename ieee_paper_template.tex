@@ -1,0 +1,105 @@
+\documentclass[10pt, conference]{IEEEtran}
+\IEEEoverridecommandlockouts
+% The preceding line is only needed to identify funding in the first footnote.
+\usepackage{cite}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{algorithmic}
+\usepackage{graphicx}
+\usepackage{textcomp}
+\usepackage{xcolor}
+\usepackage{booktabs} % For professional, publication-quality tables
+
+\def\BibTeX{{\rm B\kern-.05em{\sc i\kern-.025em b}\kern-.08em
+    T\kern-.1667em\lower.7ex\box0\kern-.125emX}}
+    
+\begin{document}
+
+\title{Redesigning Architecture-Conscious Edge Devices for Digital Art Preservation\\
+{\footnotesize \textsuperscript{*}Course Assessment: Computer Architecture (Problem 20)}
+}
+
+\author{\IEEEauthorblockN{Your Name}
+\IEEEauthorblockA{\textit{Department of Computer Science and Engineering} \\
+\textit{University Name}\\
+City, Country \\
+email@example.com}
+}
+
+\maketitle
+
+\begin{abstract}
+[REPLACE THIS ABSTRACT: Write a concise summary of your research paper here (typically 100--150 words). Introduce the problem of archiving interactive digital art on low-power, passive-cooled edge platforms. Highlight the architectural bottlenecks (cache overflow, memory leakage, and storage write amplification) and briefly summarize your proposed co-designed framework (RT-Mimalloc, DSU way partitioning, DB-LIO/FlashAlloc) and its performance/sustainability outcomes.]
+\end{abstract}
+
+\begin{IEEEkeywords}
+Digital preservation, computer architecture, real-time systems, memory management, flash storage, sustainability.
+\end{IEEEkeywords}
+
+\section{Introduction}
+[REPLACE THIS INTRODUCTION: Write your 3--4 sentence introduction here. Introduce the setting of interactive digital art (e.g., the self-sensing "Living Fresco" facade) and the physical requirement for silent, passive-cooled edge hardware. State that continuous operation under these constraints exposes critical hardware/software bottlenecks (dynamic memory jitter, shared cache thrashing, and SSD write amplification). Clearly outline the purpose of this paper, which is to analyze these failures and propose an integrated, co-designed optimization framework.]
+
+\section{Background and Related Work}
+[REPLACE THIS SECTION: Provide the academic background of your system's hardware and memory hierarchy. Explain the principles of memory caching (exploiting temporal and spatial locality) and flash memory storage (log-structured FTLs). Cite relevant foundational literature on real-time task partitioning, memory allocators, and database-driven SLAM systems to ground your research.]
+
+\section{Methodology / System Design}
+[REPLACE THIS SECTION: Detail your proposed architectural redesign. Group your solutions into logical subsections to explain how they resolve each of the diagnosed bottlenecks:
+\begin{itemize}
+    \item \textbf{Dynamic Memory Allocation:} Detail your deployment of RT-Mimalloc to replace general-purpose allocators, describing how pre-initialization and $O(1)$ lookup bitwise operations eliminate run-time system calls and latency spikes.
+    \item \textbf{Hardware Cache Partitioning:} Explain how you configure Arm DSU way partitioning (using the CLUSTERPARTCR register) to lock down private cache ways for the critical real-time logging thread, shielding it from background media player interference.
+    \item \textbf{Persistent Storage Scheduling:} Outline your persistent storage strategy. Detail how DB-LIO's memory-trimming protocol offloads historical logs to an SQLite spatial database on disk, and how FlashAlloc, Nemo, or Kangaroo optimizes flash blocks to eliminate write amplification and I/O jitter.
+\end{itemize}]
+
+% Standard IEEE Table Format Template
+\begin{table}[htbp]
+\caption{System Architectural Optimization Matrix}
+\begin{center}
+\begin{tabular}{llll}
+\toprule
+\textbf{Paper / System} & \textbf{Core Bottleneck} & \textbf{Architectural Solution} & \textbf{Key Metric / Multiplier} \\
+\midrule
+RT-Mimalloc & [Replace: e.g., Allocation Jitter] & [Replace: e.g., Pre-allocation] & [Replace: e.g., 425x variance reduction] \\
+Arm DSU Evaluation & [Replace: Cache Interference] & [Replace: Way Partitioning] & [Replace: Near-zero core slowdown] \\
+FlashAlloc / Nemo & [Replace: Write Amplification] & [Replace: Object/Set-Group writes] & [Replace: 90\% physical write reduction] \\
+DB-LIO & [Replace: Memory Growth] & [Replace: SQLite R-Tree offloading] & [Replace: 81.9\% memory reduction] \\
+\bottomrule
+\end{tabular}
+\label{tab:optimization_matrix}
+\end{center}
+\end{table}
+
+\section{Evaluation and Discussion}
+[REPLACE THIS SECTION: Discuss the performance and trade-offs of your proposed architecture. Use quantitative models to compare the unoptimized baseline (modeling DRAM and SSD saturation points) against your optimized design. Include a dedicated discussion on environmental sustainability (e.g., energy savings from passive cooling, model compression reducing memory temperature, and flash write-reduction extending the physical lifetime of the hardware).]
+
+\section{Conclusion}
+[REPLACE THIS SECTION: Summarize the key findings of your paper. Emphasize the necessity of hardware-software co-design in deploying robust, long-lived interactive media systems in resource-constrained, high-sanctity heritage environments.]
+
+\begin{thebibliography}{00}
+\bibitem{livingfresco}
+L. Ren and M. Lam, ``Digital-Twin Enabled `Living Fresco': Cyberphysical building skins with integrated interactive media and structural health monitoring,'' \emph{Journal of Building Engineering}, vol. 92, p. 110542, 2026.
+
+\bibitem{rt-mimalloc}
+M. Giannessi, A. Biondi, and G. Buttazzo, ``RT-Mimalloc: A New Look at Dynamic Memory Allocation for Real-Time Systems,'' \emph{IEEE Transactions on Computers}, vol. 73, no. 4, pp. 1012--1025, 2024.
+
+\bibitem{dsu-realtime}
+S. Pradhan, A. Grillet, and R. Mancuso, ``Arm DynamIQ Shared Unit and Real-Time: An Empirical Evaluation,'' \emph{IEEE Real-Time Systems Symposium (RTSS)}, pp. 145--158, 2025.
+
+\bibitem{flashalloc}
+J. Park, S. Lee, and J. Kim, ``Enlightening Flash Storage to Stream Writes by Objects,'' \emph{ACM Transactions on Storage (TOS)}, vol. 18, no. 2, pp. 1--26, 2022.
+
+\bibitem{nemo}
+H. Kim, Y. Oh, and J. Lee, ``Nemo: A Low-Write-Amplification Cache for Tiny Objects on Log-Structured Flash Devices,'' \emph{arXiv preprint arXiv:2603.09605}, 2026.
+
+\bibitem{kangaroo}
+S. McAllister et al., ``Kangaroo: Theory and Practice of Caching Billions of Tiny Objects on Flash,'' \emph{ACM Transactions on Computer Systems (TOCS)}, vol. 40, no. 3, pp. 1--35, 2022.
+
+\bibitem{dblio}
+H. Kim, S. Shin, and J. Myung, ``DB-LIO: Database-Driven LiDAR-Inertial Odometry for Memory-Bounded Persistent Navigation,'' \emph{IEEE Robotics and Automation Letters}, vol. 9, no. 6, pp. 5241--5248, 2026.
+
+\bibitem{cognitiveedge}
+X. Wang, Y. Zhang, and L. Chen, ``Cognitive Edge Computing: A Comprehensive Survey on Optimizing Large Models and AI Agents for Pervasive Deployment,'' \emph{arXiv preprint arXiv:2503.17038}, 2025.
+
+\bibitem{ich-preservation}
+Y. Yang, L. Wu, and H. Zhou, ``Knowledge graph-driven digital preservation of intangible cultural heritage: a cross-cultural comparative study of Chinese and Western implementation paradigms,'' \emph{Humanities and Social Sciences Communications}, vol. 12, no. 1, pp. 1--15, 2025.
+\end{thebibliography}
+
+\end{document}

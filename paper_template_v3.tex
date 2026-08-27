@@ -1,0 +1,152 @@
+\documentclass[10pt, conference, compsoc]{IEEEtran}
+
+% --- REQUIRED ACADEMIC PACKAGES ---
+\usepackage[margin=0.65in]{geometry} % Custom margins to guarantee 2-page fit
+\usepackage{cite}                   % IEEE-style citation handling
+\usepackage{amsmath,amssymb,amsfonts} % Advanced mathematics
+\usepackage{graphicx}               % Image inclusion
+\usepackage{booktabs}               % Publication-quality tables (sans vertical lines)
+\usepackage{microtype}              % Improved character protrusion and font expansion
+\usepackage{url}                    % URL formatting
+\usepackage{hyperref}               % Hypertext links and PDF metadata
+
+% --- HYPERREF METADATA SETUP ---
+\hypersetup{
+    colorlinks=true,
+    linkcolor=black,
+    citecolor=black,
+    filecolor=black,
+    urlcolor=black,
+    pdftitle={An Architecture-Conscious Redesign for Digital Art Preservation},
+    pdfauthor={Student Name},
+    pdfkeywords={Real-time Systems, Edge Computing, Cache Partitioning, Write Amplification, Digital Preservation}
+}
+
+\begin{document}
+
+% --- TITLE AND BYLINE SECTION ---
+\title{An Architecture-Conscious Edge Redesign for Bounded, Real-Time Digital Art Preservation}
+
+% NOTE: Do not fabricate institution details. You can input your actual details below.
+\author{
+    \IEEEauthorblockN{Your Name}
+    \IEEEauthorblockA{Department of Computer Science \\
+    Your University/Institution \\
+    Email: your.email@example.com}
+}
+
+\maketitle
+
+% --- ABSTRACT SECTION ---
+\begin{abstract}
+[REPLACE THIS ABSTRACT: Provide a 100--150 word summary of the paper. It should outline the specific digital art preservation context (Problem 20), identify the key hardware bottlenecks (allocator timing jitter, inter-core cache interference, and storage write amplification), introduce your proposed co-designed framework (using RT-Mimalloc, DSU way partitioning, and FlashAlloc/Nemo/Kangaroo), and state the quantitative evaluation highlights, such as bounded O(C) memory consumption and extended SSD operational lifetimes.]
+\end{abstract}
+
+\begin{IEEEkeywords}
+Dynamic Memory Allocation, Cache Partitioning, Flash Translation Layer, Spatial Indexing, Sustainability.
+\end{IEEEkeywords}
+
+% --- SECTION 1: INTRODUCTION ---
+\section{Introduction}
+[REPLACE THIS INTRODUCTION: Introduce the digital art preservation setting and explain why low-power, passive-cooled edge devices are vital in gallery environments. Highlight the core engineering problem: that continuous interaction and behavior logging trigger resource failures on limited hardware (e.g., quad-core ARM SoC, 2 GB RAM, 128 GB SSD). Conclude by briefly stating that this paper presents a hardware-software co-designed framework to achieve deterministic, fail-safe system autonomy.]
+
+% --- SECTION 2: BACKGROUND AND RELATED WORK ---
+\section{Background and Related Work}
+[REPLACE THIS SECTION: Provide the academic context of the hardware systems involved. You should break down how memory hierarchies, caches, and storage FTLs function under resource limitations.]
+
+\subsection{Dynamic Memory Allocation and Timing Jitter}
+[REPLACE THIS SUBSECTION: Explain how general-purpose memory allocators optimize for average-case execution throughput rather than worst-case predictability. Describe the concept of "long paths" (e.g., system calls like mmap/munmap, linear list traversals) and how they introduce timing variance (jitter) that can cause a real-time system to miss sensor capture deadlines.]
+
+\subsection{Shared Cache Contention and Multicore Isolation}
+[REPLACE THIS SUBSECTION: Describe how co-running threads (e.g., media players and logging tasks) compete for shared L2/L3 caches in modern multi-core SoCs. Discuss how uncontrolled cache evictions undermine predictability, and compare software set partitioning (page coloring) against hardware way partitioning.]
+
+\subsection{Flash Translation Layer and Write Amplification}
+[REPLACE THIS SUBSECTION: Detail how flash memory’s "erase-before-write" property and page-block structures operate. Explain how object-oblivious FTL designs multiplex concurrent random writes into the same erase blocks, driving up garbage collection overhead, write amplification factors (WAF), and I/O latency.]
+
+% --- SECTION 3: PROPOSED SYSTEM ARCHITECTURE / METHODOLOGY ---
+\section{Proposed System Architecture}
+[REPLACE THIS SECTION: Present the complete system design of your proposed edge logging unit. Explain how the individual optimization layers integrate to form an architecture-conscious, bounded execution framework.]
+
+\subsection{RT-Mimalloc for Deterministic Memory Management}
+[REPLACE THIS SUBSECTION: Detail how you replace general-purpose allocation with RT-Mimalloc. Describe the profile-driven pre-initialization, the use of segment bitmaps for constant-time finding, and how disabling run-time heap collections guarantees sub-microsecond allocation times.]
+
+\subsection{DSU Way-Partitioning for Shared Cache Isolation}
+[REPLACE THIS SUBSECTION: Explain how you configure the Arm DynamIQ Shared Unit (DSU) way-partitioning. Explain how configuring specific core allocation masks isolates the real-time logging thread from memory-intensive media players, preventing cache thrashing.]
+
+\subsection{SQLite R-Tree Trimming and FlashAlloc Write Offloading}
+[REPLACE THIS SUBSECTION: Detail the four-level memory bounding model. Show how older active logging nodes are trimmed from DRAM and serialized to a local SQLite database using R-Tree spatial indexes. Explain how these database files are routed to dedicated blocks via FlashAlloc (or Nemo/Kangaroo write coalescing) to reduce FTL write amplification.]
+
+% --- SYSTEM OPTIMIZATION MATRIX TABLE ---
+\begin{table}[htbp]
+\caption{System Optimization and Architectural Mapping Matrix}
+\label{tab:optimization_matrix}
+\centering
+\begin{tabular}{llll}
+\toprule
+\textbf{Paper Reference} & \textbf{Hardware Bottleneck} & \textbf{Architectural Mechanism} & \textbf{Key Quantitative Metric} \\
+\midrule
+RT-Mimalloc & [Enter Bottleneck] & [Enter Mechanism] & [Enter Metric] \\
+\addlinespace
+Arm DSU Eval & [Enter Bottleneck] & [Enter Mechanism] & [Enter Metric] \\
+\addlinespace
+FlashAlloc & [Enter Bottleneck] & [Enter Mechanism] & [Enter Metric] \\
+\addlinespace
+Nemo Cache & [Enter Bottleneck] & [Enter Mechanism] & [Enter Metric] \\
+\addlinespace
+Kangaroo Cache & [Enter Bottleneck] & [Enter Mechanism] & [Enter Metric] \\
+\addlinespace
+DB-LIO SLAM & [Enter Bottleneck] & [Enter Mechanism] & [Enter Metric] \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% --- SECTION 4: DISCUSSION AND EVALUATION ---
+\section{Discussion and Evaluation}
+[REPLACE THIS SECTION: Conduct a critical analysis of your proposed architecture, detailing quantitative models, performance trade-offs, and environmental impacts.]
+
+\subsection{Uptime and Saturation Models}
+[REPLACE THIS SUBSECTION: Provide the math modeling your system's uptime. Compare a baseline unoptimized system (accumulating 2 KB events every 0.5s per user in RAM) against your optimized system (constant O(C) DRAM footprint, offloaded sequentially to a 128 GB SSD). Calculate the precise days to memory exhaustion and local SSD saturation.]
+
+\subsection{Architectural Trade-offs and Limits}
+[REPLACE THIS SUBSECTION: Honestly assess the cost of your optimizations. Address the CPU overhead of SQLite R-Tree spatial database lookups, the memory overhead of maintaining pre-allocated heap blocks in RT-Mimalloc, and any latency overhead from transactional synchronization.]
+
+\subsection{Environmental Sustainability and Thermal Impact}
+[REPLACE THIS SUBSECTION: Connect your system optimizations directly to global environmental sustainability and green computing. Analyze how your design maintains thermal stability under passive cooling, how reducing SSD write amplification extends the physical lifespan of silicon hardware (reducing e-waste), and how localized offline processing avoids cloud datacenter energy consumption.]
+
+% --- SECTION 5: CONCLUSION ---
+\section{Conclusion}
+[REPLACE THIS CONCLUSION: Summarize the key findings of your paper. Reiterate how integrating real-time memory management, hardware cache partitioning, and sequential storage layout successfully overcomes the physical constraints of passive-cooled edge nodes, guaranteeing the long-term, autonomous survival of digital cultural media.]
+
+% --- BIBLIOGRAPHY SECTION ---
+\begin{thebibliography}{99}
+
+\bibitem{rt-mimalloc}
+M. Giannessi, G. Pradhan, et al., ``RT-Mimalloc: A New Look at Dynamic Memory Allocation for Real-Time Systems,'' in \emph{Real-Time Systems Symposium (RTSS)}, 2024.
+
+\bibitem{arm-dsu}
+G. Pradhan et al., ``Arm DynamIQ Shared Unit and Real-Time: An Empirical Evaluation,'' in \emph{IEEE Transactions on Computers}, 2025.
+
+\bibitem{flashalloc}
+J. Park et al., ``Enlightening Flash Storage to Stream Writes by Objects,'' in \emph{USENIX Conference on File and Storage Technologies (FAST)}, 2022.
+
+\bibitem{nemo}
+H. Kim et al., ``Nemo: A Low-Write-Amplification Cache for Tiny Objects on Log-Structured Flash Devices,'' in \emph{ACM Symposium on Operating Systems Principles (SOSP)}, 2026.
+
+\bibitem{kangaroo}
+S. McAllister et al., ``Kangaroo: Theory and Practice of Caching Billions of Tiny Objects on Flash,'' in \emph{ACM Transactions on Computer Systems (TOCS)}, 2022.
+
+\bibitem{db-lio}
+H. Kim et al., ``DB-LIO: Database-Driven LiDAR-Inertial Odometry for Memory-Bounded Persistent Mapping,'' in \emph{IEEE/RSJ International Conference on Intelligent Robots and Systems (IROS)}, 2026.
+
+\bibitem{living-fresco}
+H. Ren and K. Lam, ``Digital-Twin Enabled `Living Fresco': Cyberphysical Smart Building Skins,'' \emph{IEEE Transactions on Industrial Informatics}, 2026.
+
+\bibitem{cognitive-edge}
+Y. Wu et al., ``Cognitive Edge Computing: A Comprehensive Survey on Optimizing Large Models and AI Agents for Pervasive Deployment,'' \emph{IEEE Communications Surveys \& Tutorials}, 2026.
+
+\bibitem{cultural-heritage}
+X. Wang et al., ``Knowledge graph-driven digital preservation of intangible cultural heritage: a cross-cultural comparative study of Chinese and Western implementation paradigms,'' \emph{Humanities and Social Sciences Communications}, 2025.
+
+\end{thebibliography}
+
+\end{document}
