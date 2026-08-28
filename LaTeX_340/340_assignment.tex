@@ -8,8 +8,10 @@
 \usepackage{graphicx}
 \usepackage{float}
 \usepackage{booktabs}
+\usepackage{microtype}
 \usepackage{cite}
-\usepackage{microtype} % Optimizes character protrusion and font spacing for a clean look
+\usepackage{xurl}
+\usepackage[hidelinks,breaklinks=true]{hyperref} % Optimizes character protrusion and font spacing for a clean look
 
 
 % Explicitly set single spacing
@@ -17,10 +19,10 @@
 
 \title{\textbf{Preserving Interactive Digital Art with Architecture-Conscious Edge Devices}}
 \author{\textbf{Dhrubojyoti Saha} \\
-Department of Computer Science, Your University \\
+Department of Computer Science and Engineering, BRAC University \\
 Email: \texttt{dhrubojyoti.saha@g.bracu.ac.bd} \\
 Student ID: \texttt{24101279}}
-\date{\textbf{CSE340: Computer Architecture Research Assessment}}
+\date{\textbf{CSE340: Computer Architecture Research Assessment}} 
 
 \begin{document}
 
@@ -29,18 +31,15 @@ Student ID: \texttt{24101279}}
 \section{Introduction}
 \noindent 
 
-The self sensing walls and interactive motion-tracking displays are transforming classical museums into immersive digital experiences~\cite{living-fresco}. But modern interactive digital art installations require constant sensor monitoring, real-time polling, and media playback on very low-power devices with no active cooling systems. Also running continuous tracking models on these edge devices for months at a time exposes critical hardware and software bottlenecks. These include dynamic memory allocation jitter, slow storage data and metadata writes and cache thrashing which finally leads to system crashes and weired behaviour in these edge devices. This paper analyzes these failures and proposes a smart design of the edge device architechture that fixes memory allocation, isolate processor cache and optimizes storage writes to make digital art preservation sustainable, reliable and permanent.
+The self sensing walls and interactive motion-tracking displays are transforming classical museums into immersive digital experiences~\cite{living-fresco}. But modern interactive digital art installations require constant sensor monitoring, real-time polling, and media playback on very low-power devices with no active cooling systems. Also running continuous tracking models on these edge devices for months at a time exposes critical hardware and software bottlenecks. These include dynamic memory allocation jitter, slow storage data and metadata writes and cache thrashing which finally leads to system crashes and weired behaviour in these edge devices. This paper analyzes these failures and proposes a smart design of the edge device architecture that fixes memory allocation, isolate processor cache and optimizes storage writes to make digital art preservation sustainable, reliable and permanent.
 
 \section{Background / Related Work}
 \noindent 
 
-Executing complex, real-time and multi-modal behavior-logging on edge platforms sharing a common memory hierarchy causes severe execution bottlenecks. Utilizing the Arm DynamIQ Shared Unit (DSU), developers can configure way partitioning directly in hardware to isolate critical real-time threads from cache thrashing background tasks~\cite{dsu-realtime}.
+Modern computing rely on a hiararchical memory architechture spanning from on-chip SRAM caches, dynamic RAM(DRAM) and NAND flash storage to exploite spatial locality \cite{patterson-riscv}. Under the "Three Cs" model\cite{patterson-riscv}, this organization is vulnarable to severe inter-core conflicts makes the background processes flood the cache sets and thrashing the realtime sensor polling threads. At the software level, the general dynamic memory allocator like the \texttt{ptmalloc} invoke \texttt{mmap} and \texttt{munmap} resulting in non deterministic timing jitter that violates the strict polling deadline \cite{rt-mimalloc,patterson-riscv}.
+Utilizing the Arm DynamIQ Shared Unit (DSU), developers can configure way partitioning directly in hardware to isolate critical real-time threads from cache thrashing background tasks~\cite{dsu-realtime}. RT-Mimalloc provides a deterministic dynamic memory allocation path by using profile-driven pre-initialization phase to disable runtime such as \texttt{mmap}/\texttt{munmap} system call and constant-time page extensions~\cite{rt-mimalloc}. In the storage layer, continuous writes of small events to flash storage causes write amplification and garbage collection jitter. FlashAlloc, Nemo, and Kangaroo are object-aware flash storage optimizations that reduce writing jitter and write amplification factor (WAF) by serializing writes and grouping small objects into sequential flash blocks~\cite{flashalloc,nemo}. To prevent O(N) volatile memory growth, DB-LIO enforces a strict and constant O(C) memory ceiling by implementing a four-dimensional spatial memory-trimming protocol that offloads historical logs to a local SQLite database which reduces active memory usage by 81.9\% and prevents out-of-memory (OOM) crashes~\cite{db-lio}.
 
-RT-Mimalloc provides a deterministic dynamic memory allocation path by using profile-driven pre-initialization phase to disable runtime such as \texttt{mmap}/\texttt{munmap} system call and constant-time page extensions~\cite{rt-mimalloc}. 
-
-In the storage layer, continuous writes of small events to flash storage causes write amplification and garbage collection jitter. FlashAlloc, Nemo, and Kangaroo are object-aware flash storage optimizations that reduce writing jitter and write amplification factor (WAF) by serializing writes and grouping small objects into sequential flash blocks~\cite{flashalloc,nemo,kangaroo}. 
-
-Finally to prevent O(N) volatile memory growth, DB-LIO enforces a strict and constant O(C) memory ceiling by implementing a four-dimensional spatial memory-trimming protocol that offloads historical logs to a local SQLite database which reduces active memory usage by 81.9\% and prevents out-of-memory (OOM) crashes~\cite{db-lio}.
+\pagebreak
 
 \section{Methodology / System Design}
 \noindent 
@@ -75,24 +74,32 @@ To resolve the real-time failures, storage-level write amplification and memory 
 \label{fig:system_dataflow}
 \end{figure}
 
-\pagebreak
 
 \textbf{Hardware-level cache isolation (ARM DSU):}
-To prevent high-bandwidth background tasks from evicting critical real-time threads, we utilize the Arm DynamIQ Shared Unit (DSU)~\cite{dsu-realtime} to partition the cache ways into isolated regions. A custom hypervisor-level driver configures the DSU registers which maps the real-time sensor polling thread(Azure Kinect SDK 30\,Hz / FBG Strain 1000\,Hz \cite{living-fresco}) to a dedicated thread ID using CLAUSTERPARTCR register. This ensures that the real-time thread has exclusive access to its cache ways. This completely shields the real-time thread from cache thrashing caused by background tasks ensuring deterministic execution and low-latency response times for the end user.
+To prevent high-bandwidth background tasks from evicting critical real-time threads, we utilize the Arm DynamIQ Shared Unit (DSU)~\cite{dsu-realtime} to partition the cache ways into 4 isolated regions. A custom hypervisor-level driver configures the DSU registers which maps the real-time sensor polling thread(Azure Kinect SDK 30\,Hz / FBG Strain 1000\,Hz \cite{living-fresco}) to a dedicated thread ID using CLAUSTERPARTCR register. This ensures that the real-time thread has exclusive access to its cache ways. This completely shields the real-time thread from cache thrashing caused by background tasks ensuring deterministic execution and low-latency response times for the end user.
+
+\pagebreak
 
 \textbf{Bounded Dynamic Memory Allocation (RT-Mimalloc):}
 To make sure the event sensor polling never skips an input due to memory allocation jitter, we use RT-Mimalloc~\cite{rt-mimalloc}. The system runs a profile driven pre-initialization phase at the off-hours and pre-allocates all necessary memory pages and segments upon system boot. This pre-allocation removes the need to call \texttt{mmap}/\texttt{munmap} during runtime. Whice fully eliminates the dynamic memory allocation jitter. Also we use RT-Mimalloc's constant-time O(1) page extension and double pointer page lookup queues \cite{rt-mimalloc} to ensure that the memory allocations and deallocations execurtes in a bounded time of less than 600\,ns.
 
-\textbf{Memory Bounded Storage Coalescing (DB-LIO):}
+\textbf{Memory Bounded Storage Coalescing (DB-LIO \& FlashAlloc):}
+The continuous writes of small continuous stream of events logs to the embedded 2 GB LPDDR4 RAM exhauts the memory. To prevent this we implemented a memory-bounded database logging scheme based on DB-LIO~\cite{db-lio}. Instead of linearly accumulating the logs in the memory, we establised a strict active FIFO queue ceiling of $C=100$ (a memory footprint under 1\,MB) events. A trim daemon actively monitors the queue and evicts older logs. The evicted logs are offloaded to a local SQLite database and it is stored in the 128\,GB SSD. 
+
+Preventing the frequent writes of small 2\,KB events from triggering the write amplification and garbage collection jitter, we have used FlashAlloc~\cite{flashalloc} and Nemo~\cite{nemo} to serialize the writes and group the small events into sequential flash blocks. FlashAlloc and Nemo's set-grouping of small objects into dedicated physical blocks of the SSD. Grouping the similar lifespan small data objects into dedicated physical blocks of the SSD achiving a steady-state Write Amplification Factor (WAF) of 1.56~ \cite{flashalloc,nemo}
+
+\section{Discussion}
+\noindent 
+
+To evaluate the performance of our system, we are using a model with 100 user/day with an average interaction of 5 minutes per user. Logging 2\,KB events at 0.5 s intervals generates an active write rate of 4\,KB/s (2\,KB/0.5s) and a total of 117.1875\,MiB/day((4\,KB/s * 300s * 100 users)/1024). In naive architecture, storing logs linearly into the volatime DRAM (Assumming 1.5\,GB available buffer for logging) memory leads to memory exaustion and Out-of-Memory (OOM) crashes in approximately 12.5 days (1.5\,GB / 120\,MB/day). 
+By implementing the proposed architecture, with strict memory ceiling of $C=100$ events\cite{db-lio}, the active memory footprint is under 1\,MB and therefore no OOM crashes. Simuntaneously, buffering write into block aligned set-groups by Nemo and FlashAlloc~\cite{nemo,flashalloc} reduces the Write Amplification Factor to 1.56. On a general 128\,GB TLC NAND SSD(around 1500 P/E cycle and 192 TBW \cite{ssd-lifespan-2026}) the physical flash wear is restricted to (117.1875 * 1.56 = 182.8125 MB/day) expanding the lifespan from under 2 years to several years. But there are some architechtural trade-off's in our proposed design. Firstly, reserving 4 dedicated cache ways in the Arm DSU for the FBG strain and Azure Kinect SDK ~\cite{dsu-realtime,living-fresco} reduces the shared L3 cache available for the background tasks but never misses deadline. Secondly, buffering log events into set-groups introduces a short buffering window in the DRAM before commiting to SSD. But this sub-second persistence latency is negligible. 
 
 
-\section{Discussion and Evaluation}
-\noindent [REPLACE THIS DISCUSSION SECTION: Evaluate the trade-offs of your proposed architecture (e.g., CPU overhead of SQLite R-Tree spatial range queries vs. deterministic tracking). 
-
-MANDATORY SUSTAINABILITY PARAGRAPH: Discuss the broader social and environmental impacts of your design. Address how passive cooling (eliminating mechanical fans) and lightweight, quantized model execution reduce power consumption and thermal load. Explain how reducing SSD Write Amplification Factor (WAF) from 4.0 to 1.1 directly extends the physical lifespan of flash silicon blocks, mitigating e-waste and advancing long-term hardware sustainability in digital heritage institutions.]
+In naive approach, unchecked memory leaks and continuous background flash garbage collection induced the CPU to use more power and high I/O power dissipation. Running this optimized logging system on low-power $(<15\text{W})$ edge device prevents it from thermal throttling and greatly eliminates the high energy consumption and carbon emissions. Furthermore, by optimizing flash write patterns to extend SSD hardware endurance will contribute in minimizing the electronic waste(e-waste) and reduces maintanace overhead in cultural institutions. Digital interactive heritage installations--such as the structural "Living Fresco" -- are uniquely vulnarable to hardware-level degradation~\cite{cultural-heritage}. When software or hardware crashes in unsupervised museum environments, visitor engagement collapses. By introducing our proposed way we can greatly reduce the risks of collapsed environment in digital preservation without the risk of collapsing or degradation of the edge devices anytime soon impacting positively on both society and environment.
 
 \section{Conclusion}
-\noindent [REPLACE THIS CONCLUSION: Summarize the key architectural insights gained from this problem. Explain how your co-designed edge system ensures real-time predictability, storage endurance, and memory stability without requiring external network access or manual reboots. Suggest future research directions, such as applying cognitive edge quantization to further shrink localized data footprints.]
+\noindent
+This paper analyzed the architechtural bottlenecks of the edge devices deployed in digital art installations using naive approach -- cache contention, dynamic memory jitter, and flash write amplification causing system failures frequently. To resolve these failures we have introduced a three-tiar co-design. Firstly, ARM-DSU cache way partitioning for critical sensor shielding\cite{dsu-realtime,living-fresco}. Secondly, RT-Mimalloc for deterministic sub-600 ns memory allocation\cite{rt-mimalloc}. Finally, DB-LIO spacial trimming with Nemo/FlashAlloc batching\cite{db-lio,flashalloc,nemo}. Furthermore, by enabling our efficient approach with fanless edge computing under $(<15\text{W})$ watt, while using thousands of this, it reduces the overall power consumption, minimize CPU thermal throttling and reduces e-waste thus greatly contributing in reducing carbon footprint. Also ensuring the digital heritage 
 
 \begin{thebibliography}{9}
 
@@ -108,20 +115,20 @@ J.-H. Park, G. Oh, and S.-W. Lee, ``Enlightening Flash Storage to Stream Writes 
 \bibitem{nemo}
 X. Yang, T. Tan, J. Hu, C. Gao, M. Liu, T. Jiang, J. Chen, L. Long, Y. Lv, and J. Shu, ``Nemo: A Low-Write-Amplification Cache for Tiny Objects on Log-Structured Flash Devices,'' in \emph{Proceedings of the ASPLOS '26}, 2026.
 
-\bibitem{kangaroo}
-S. McAllister, B. Berg, J. Tutuncu-Macias, J. Yang, S. Gunasekar, J. Lu, D. S. Berger, N. Beckmann, and G. R. Ganger, ``Kangaroo: Theory and Practice of Caching Billions of Tiny Objects on Flash,'' \emph{ACM Transactions on Storage}, vol. 18, no. 3, Aug. 2022.
-
 \bibitem{db-lio}
 H.-H. Kim, H.-H. Kang, D.-H. Noh, and H.-M. Lee, ``DB-LIO: Database-Driven LiDAR-Inertial Odometry for Memory-Bounded Persistent Mapping,'' \emph{Sensors}, vol. 26, no. 10, p. 3061, 2026.
 
 \bibitem{living-fresco}
 S. Wu, Q. Chen, C. Hu, Y. An, and F. Han, ``Digital-Twin Enabled `Living Fresco': Structural Health Monitoring of Translucent Polymer-Concrete Panels,'' \emph{ACS Omega}, vol. 11, pp. 8011--8023, 2026.
 
-\bibitem{cognitive-edge}
-X. Wang, Q. Li, and W. Jia, ``Cognitive Edge Computing: A Comprehensive Survey on Optimizing Large Models and AI Agents for Pervasive Deployment,'' \emph{Authorea Preprint}, 2025.
-
 \bibitem{cultural-heritage}
 K. Ren and J. F. I. Lam, ``Knowledge Graph-Driven Digital Preservation of Intangible Cultural Heritage: A Cross-Cultural Comparative Study of Chinese and Western Implementation Paradigms,'' \emph{Humanities and Social Sciences Communications}, 2025.
+
+\bibitem{ssd-lifespan-2026}
+Newegg Insider, ``SSD Lifespan Decoded: Understanding NAND Types and Write Endurance in 2026,'' \emph{Newegg Insider}, 2026. [Online]. Available: \url{https://www.newegg.com/insider/ssd-lifespan-decoded-understanding-nand-types-and-write-endurance-in-2026/}. [Accessed: Aug. 20, 2026].
+
+\bibitem{patterson-riscv}
+D.~A. Patterson and J.~L. Hennessy, \emph{Computer Organization and Design RISC-V Edition: The Hardware Software Interface}, 2nd~ed.\hskip 1em plus 0.5em minus 0.4em\relax Cambridge, MA, USA: Morgan Kaufmann, 2021.
 
 \end{thebibliography}
 
