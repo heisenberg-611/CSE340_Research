@@ -31,15 +31,22 @@ Student ID: \texttt{24101279}}
 \section{Introduction}
 \noindent 
 
-The self sensing walls and interactive motion-tracking displays are transforming classical museums into immersive digital experiences~\cite{living-fresco}. But modern interactive digital art installations require constant sensor monitoring, real-time polling, and media playback on very low-power devices with no active cooling systems. Also running continuous tracking models on these edge devices for months at a time exposes critical hardware and software bottlenecks. These include dynamic memory allocation jitter, slow storage data and metadata writes and cache thrashing which finally leads to system crashes and weired behaviour in these edge devices. This paper analyzes these failures and proposes a smart design of the edge device architecture that fixes memory allocation, isolate processor cache and optimizes storage writes to make digital art preservation sustainable, reliable and permanent.
+The interactive motion tracking digital art in the meuseums are transforming the classical meuseums an enjoyeble and immersive experience.~\cite{living-fresco}. However, modern interactive digital artworks require constant realtime monitoring and constant polling from the sensors. Running continuous tracking models on these edge devices really put strain on both volatile and non volatile memory. Dynamic memory allocation jitter, slow storage data, metadata writes and cache thrashing which eventually crashes the divice. This paper analyzes these failures and proposes a smart design of the edge device architecture that fixes memory allocation, isolate processor cache and optimizes storage writes to make digital art preservation sustainable, reliable and permanent.
 
 \section{Background / Related Work}
 \noindent 
 
 Modern computing rely on a hiararchical memory architechture spanning from on-chip SRAM caches, dynamic RAM(DRAM) and NAND flash storage to exploite spatial locality \cite{patterson-riscv}. Under the "Three Cs" model\cite{patterson-riscv}, this organization is vulnarable to severe inter-core conflicts makes the background processes flood the cache sets and thrashing the realtime sensor polling threads. At the software level, the general dynamic memory allocator like the \texttt{ptmalloc} invoke \texttt{mmap} and \texttt{munmap} resulting in non deterministic timing jitter that violates the strict polling deadline \cite{rt-mimalloc,patterson-riscv}.
-Utilizing the Arm DynamIQ Shared Unit (DSU), developers can configure way partitioning directly in hardware to isolate critical real-time threads from cache thrashing background tasks~\cite{dsu-realtime}. RT-Mimalloc provides a deterministic dynamic memory allocation path by using profile-driven pre-initialization phase to disable runtime such as \texttt{mmap}/\texttt{munmap} system call and constant-time page extensions~\cite{rt-mimalloc}. In the storage layer, continuous writes of small events to flash storage causes write amplification and garbage collection jitter. FlashAlloc, Nemo, and Kangaroo are object-aware flash storage optimizations that reduce writing jitter and write amplification factor (WAF) by serializing writes and grouping small objects into sequential flash blocks~\cite{flashalloc,nemo}. To prevent O(N) volatile memory growth, DB-LIO enforces a strict and constant O(C) memory ceiling by implementing a four-dimensional spatial memory-trimming protocol that offloads historical logs to a local SQLite database which reduces active memory usage by 81.9\% and prevents out-of-memory (OOM) crashes~\cite{db-lio}.
+Installing interactive digital art encounter critical resource constrain under 8-10 hours of daily load. The linear accumulation of event logs leads to volatile memory growth and eventually triggering out-of-memory kernel panic on edge devices with only 2\,GB LPDDR3 RAM and 128\,GB ssd. Simuntaniously offloading small 2\,KB data directly to SSD violates NAND flash access conventions~\cite{patterson-riscv}. This kind of operations forces the Flash Translation Layer(FTL) into aggressive out of place logging and background garbage collection. This creates severe write amplification and I/O latency spike that degrade drive endurance\cite{flashalloc,nemo,patterson-riscv}.
 
-\pagebreak
+
+Utilizing the Arm DynamIQ Shared Unit (DSU), developers can configure way partitioning directly in hardware to isolate critical real-time threads from cache thrashing background tasks~\cite{dsu-realtime}. 
+
+RT-Mimalloc provides a deterministic dynamic memory allocation path by using profile-driven pre-initialization phase to disable runtime such as \texttt{mmap}/\texttt{munmap} system call and constant-time page extensions~\cite{rt-mimalloc}. In the storage layer, continuous writes of small events to flash storage causes write amplification and garbage collection jitter. 
+
+FlashAlloc and Nemo are object-aware flash storage optimizations that reduce writing jitter and write amplification factor (WAF) by serializing writes and grouping small objects into sequential flash blocks~\cite{flashalloc,nemo}. 
+
+To prevent O(N) volatile memory growth, DB-LIO enforces a strict and constant O(C) memory ceiling by implementing a four-dimensional spatial memory-trimming protocol that offloads historical logs to a local SQLite database which reduces active memory usage and prevents out-of-memory (OOM) crashes~\cite{db-lio}.
 
 \section{Methodology / System Design}
 \noindent 
@@ -74,11 +81,11 @@ To resolve the real-time failures, storage-level write amplification and memory 
 \label{fig:system_dataflow}
 \end{figure}
 
+\pagebreak
 
 \textbf{Hardware-level cache isolation (ARM DSU):}
 To prevent high-bandwidth background tasks from evicting critical real-time threads, we utilize the Arm DynamIQ Shared Unit (DSU)~\cite{dsu-realtime} to partition the cache ways into 4 isolated regions. A custom hypervisor-level driver configures the DSU registers which maps the real-time sensor polling thread(Azure Kinect SDK 30\,Hz / FBG Strain 1000\,Hz \cite{living-fresco}) to a dedicated thread ID using CLAUSTERPARTCR register. This ensures that the real-time thread has exclusive access to its cache ways. This completely shields the real-time thread from cache thrashing caused by background tasks ensuring deterministic execution and low-latency response times for the end user.
 
-\pagebreak
 
 \textbf{Bounded Dynamic Memory Allocation (RT-Mimalloc):}
 To make sure the event sensor polling never skips an input due to memory allocation jitter, we use RT-Mimalloc~\cite{rt-mimalloc}. The system runs a profile driven pre-initialization phase at the off-hours and pre-allocates all necessary memory pages and segments upon system boot. This pre-allocation removes the need to call \texttt{mmap}/\texttt{munmap} during runtime. Whice fully eliminates the dynamic memory allocation jitter. Also we use RT-Mimalloc's constant-time O(1) page extension and double pointer page lookup queues \cite{rt-mimalloc} to ensure that the memory allocations and deallocations execurtes in a bounded time of less than 600\,ns.
@@ -104,25 +111,26 @@ This paper analyzed the architechtural bottlenecks of the edge devices deployed 
 \begin{thebibliography}{9}
 
 \bibitem{rt-mimalloc}
-R. Giannessi, A. Biondi, and A. Biasci, ``RT-Mimalloc: A New Look at Dynamic Memory Allocation for Real-Time Systems,'' in \emph{Proceedings of the IEEE Real-Time and Embedded Technology and Applications Symposium (RTAS)}, 2024.
+R. Giannessi, A. Biondi, and A. Biasci, ``RT-Mimalloc: A New Look at Dynamic Memory Allocation for Real-Time Systems,'' in \emph{Proceedings of the IEEE Real-Time and Embedded Technology and Applications Symposium (RTAS)}, 2024. https://doi.org/10.1109/rtas61025.2024.00022
 
 \bibitem{dsu-realtime}
 A. Pradhan, D. Ottaviano, Y. Jiang, H. Huang, A. Zuepke, A. Bastoni, and M. Caccamo, ``Arm DynamIQ Shared Unit and Real-Time: An Empirical Evaluation,'' in \emph{Proceedings of the IEEE Real-Time and Embedded Technology and Applications Symposium (RTAS)}, 2025.
+https://doi.org/10.1109/rtas65571.2025.00032
 
 \bibitem{flashalloc}
-J.-H. Park, G. Oh, and S.-W. Lee, ``Enlightening Flash Storage to Stream Writes by Objects,'' \emph{arXiv preprint arXiv:2201.04409}, 2022.
+J.-H. Park, G. Oh, and S.-W. Lee, ``Enlightening Flash Storage to Stream Writes by Objects,'' \emph{arXiv preprint arXiv:2201.04409}, 2022. https://arxiv.org/abs/2201.04409
 
 \bibitem{nemo}
-X. Yang, T. Tan, J. Hu, C. Gao, M. Liu, T. Jiang, J. Chen, L. Long, Y. Lv, and J. Shu, ``Nemo: A Low-Write-Amplification Cache for Tiny Objects on Log-Structured Flash Devices,'' in \emph{Proceedings of the ASPLOS '26}, 2026.
+X. Yang, T. Tan, J. Hu, C. Gao, M. Liu, T. Jiang, J. Chen, L. Long, Y. Lv, and J. Shu, ``Nemo: A Low-Write-Amplification Cache for Tiny Objects on Log-Structured Flash Devices,'' in \emph{Proceedings of the ASPLOS '26}, 2026. https://doi.org/10.1145/3779212.3790191
 
 \bibitem{db-lio}
-H.-H. Kim, H.-H. Kang, D.-H. Noh, and H.-M. Lee, ``DB-LIO: Database-Driven LiDAR-Inertial Odometry for Memory-Bounded Persistent Mapping,'' \emph{Sensors}, vol. 26, no. 10, p. 3061, 2026.
+H.-H. Kim, H.-H. Kang, D.-H. Noh, and H.-M. Lee, ``DB-LIO: Database-Driven LiDAR-Inertial Odometry for Memory-Bounded Persistent Mapping,'' \emph{Sensors}, vol. 26, no. 10, p. 3061, 2026. https://doi.org/10.3390/s26103061
 
 \bibitem{living-fresco}
-S. Wu, Q. Chen, C. Hu, Y. An, and F. Han, ``Digital-Twin Enabled `Living Fresco': Structural Health Monitoring of Translucent Polymer-Concrete Panels,'' \emph{ACS Omega}, vol. 11, pp. 8011--8023, 2026.
+S. Wu, Q. Chen, C. Hu, Y. An, and F. Han, ``Digital-Twin Enabled `Living Fresco': Structural Health Monitoring of Translucent Polymer-Concrete Panels,'' \emph{ACS Omega}, vol. 11, pp. 8011--8023, 2026. https://doi.org/10.1021/acsomega.5c10292
 
 \bibitem{cultural-heritage}
-K. Ren and J. F. I. Lam, ``Knowledge Graph-Driven Digital Preservation of Intangible Cultural Heritage: A Cross-Cultural Comparative Study of Chinese and Western Implementation Paradigms,'' \emph{Humanities and Social Sciences Communications}, 2025.
+K. Ren and J. F. I. Lam, ``Knowledge Graph-Driven Digital Preservation of Intangible Cultural Heritage: A Cross-Cultural Comparative Study of Chinese and Western Implementation Paradigms,'' \emph{Humanities and Social Sciences Communications}, 2025. https://doi.org/10.1057/s41599-025-06186-9
 
 \bibitem{ssd-lifespan-2026}
 Newegg Insider, ``SSD Lifespan Decoded: Understanding NAND Types and Write Endurance in 2026,'' \emph{Newegg Insider}, 2026. [Online]. Available: \url{https://www.newegg.com/insider/ssd-lifespan-decoded-understanding-nand-types-and-write-endurance-in-2026/}. [Accessed: Aug. 20, 2026].

@@ -1,4 +1,4 @@
-This is pdfTeX, Version 3.141592653-2.6-1.40.29 (TeX Live 2026) (preloaded format=pdflatex 2026.8.27)  28 AUG 2026 13:18
+This is pdfTeX, Version 3.141592653-2.6-1.40.29 (TeX Live 2026) (preloaded format=pdflatex 2026.8.27)  28 AUG 2026 18:11
 entering extended mode
  restricted \write18 enabled.
  file:line:error style messages enabled.
@@ -672,19 +672,34 @@ File: mt-msb.cfg 2005/06/01 v1.0 microtype config. file: AMS symbols (b) (RS)
 
 {/usr/local/texlive/2026/texmf-var/fonts/map/pdftex/updmap/pdftex.map}{/usr/local/texlive/2026/texmf-dist/fonts/enc/dvips/base/8r.enc}]
 LaTeX Font Info:    Font shape `OT1/ptm/bx/n' in size <10> not available
-(Font)              Font shape `OT1/ptm/b/n' tried instead on input line 62.
+(Font)              Font shape `OT1/ptm/b/n' tried instead on input line 69.
 LaTeX Font Info:    Font shape `OT1/ptm/bx/n' in size <7.4> not available
-(Font)              Font shape `OT1/ptm/b/n' tried instead on input line 62.
+(Font)              Font shape `OT1/ptm/b/n' tried instead on input line 69.
 LaTeX Font Info:    Font shape `OT1/ptm/bx/n' in size <6> not available
-(Font)              Font shape `OT1/ptm/b/n' tried instead on input line 62.
+(Font)              Font shape `OT1/ptm/b/n' tried instead on input line 69.
 LaTeX Font Info:    Font shape `OT1/ptm/bx/n' in size <8> not available
-(Font)              Font shape `OT1/ptm/b/n' tried instead on input line 67.
+(Font)              Font shape `OT1/ptm/b/n' tried instead on input line 74.
 LaTeX Font Info:    Font shape `OT1/ptm/bx/n' in size <5> not available
-(Font)              Font shape `OT1/ptm/b/n' tried instead on input line 67.
+(Font)              Font shape `OT1/ptm/b/n' tried instead on input line 74.
  [2]
 LaTeX Font Info:    Font shape `OT1/ptm/bx/n' in size <10.95> not available
-(Font)              Font shape `OT1/ptm/b/n' tried instead on input line 87.
- [3] [4] (./340_assignment.aux)
+(Font)              Font shape `OT1/ptm/b/n' tried instead on input line 94.
+ [3]
+Underfull \hbox (badness 1275) in paragraph at lines 117--119
+[]\OT1/ptm/m/n/10.95 (+20) A. Prad-han, D. Ot-ta-viano, Y. Jiang, H. Huang, A. Zuepke, A. Bas-toni, and M. Cac-camo,
+ []
+
+
+Underfull \hbox (badness 1527) in paragraph at lines 117--119
+\OT1/ptm/m/n/10.95 (+20) ``Arm Dy-namIQ Shared Unit and Real-Time: An Em-pir-i-cal Eval-u-a-tion,'' in \OT1/ptm/m/it/10.95 (+20) Pro-ceed-ings of
+ []
+
+
+Underfull \hbox (badness 1817) in paragraph at lines 117--119
+\OT1/ptm/m/it/10.95 (+20) the IEEE Real-Time and Em-bed-ded Tech-nol-ogy and Ap-pli-ca-tions Sym-po-sium (RTAS)\OT1/ptm/m/n/10.95 (+20) , 2025.
+ []
+
+[4] [5] (./340_assignment.aux)
  ***********
 LaTeX2e <2025-11-01>
 L3 programming layer <2026-01-19>
@@ -693,18 +708,18 @@ Package rerunfilecheck Info: File `340_assignment.out' has not changed.
 (rerunfilecheck)             Checksum: 4A40FA02C32B0C6772679A11CE877242;653.
  ) 
 Here is how much of TeX's memory you used:
- 24239 strings out of 467525
- 448825 string characters out of 5418982
+ 24243 strings out of 467525
+ 448855 string characters out of 5418982
  879754 words of memory out of 5000000
  52486 multiletter control sequences out of 15000+600000
- 687728 words of font info for 290 fonts, out of 8000000 for 9000
+ 687847 words of font info for 292 fonts, out of 8000000 for 9000
  1141 hyphenation exceptions out of 8191
- 102i,9n,107p,1277b,841s stack positions out of 10000i,1000n,20000p,200000b,200000s
+ 102i,9n,107p,1213b,841s stack positions out of 10000i,1000n,20000p,200000b,200000s
 </usr/local/texlive/2026/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi10.pfb></usr/local/texlive/2026/texmf-dist/fonts/type1/public/amsfonts/cm/cmr10.pfb></usr/local/texlive/2026/texmf-dist/fonts/type1/public/amsfonts/cm/cmtt10.pfb></usr/local/texlive/2026/texmf-dist/fonts/type1/public/amsfonts/cm/cmtt12.pfb></usr/local/texlive/2026/texmf-dist/fonts/type1/urw/times/utmb8a.pfb></usr/local/texlive/2026/texmf-dist/fonts/type1/urw/times/utmr8a.pfb></usr/local/texlive/2026/texmf-dist/fonts/type1/urw/times/utmri8a.pfb>
-Output written on 340_assignment.pdf (4 pages, 105063 bytes).
+Output written on 340_assignment.pdf (5 pages, 105217 bytes).
 PDF statistics:
- 151 PDF objects out of 1000 (max. 8388607)
- 127 compressed objects within 2 object streams
- 21 named destinations out of 1000 (max. 500000)
+ 159 PDF objects out of 1000 (max. 8388607)
+ 134 compressed objects within 2 object streams
+ 22 named destinations out of 1000 (max. 500000)
  85557 words of extra memory for PDF output out of 89155 (max. 10000000)
 
