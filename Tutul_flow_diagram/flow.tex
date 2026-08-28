@@ -1,0 +1,156 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=2cm]{geometry}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,calc}
+
+\begin{document}
+
+\begin{figure}[!htbp]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[
+    font=\sffamily\small,
+    >={Stealth[length=2.6mm,width=2.2mm]},
+    flow/.style={thick,->},
+    block/.style={draw,thick,rounded corners=2.5pt,align=center},
+]
+
+% ================= 1. SENSORS =================
+\node[block, fill=blue!8, draw=blue!55!black,
+      minimum width=5.4cm, minimum height=1.2cm] (cam) at (0,0)
+      {\textbf{RGB Camera + Depth Sensor}\\[1pt]
+       {\footnotesize continuously captures frames}};
+
+% ================= 2. BOUNDED FRAME BUFFER =================
+\node[block, fill=orange!10, draw=orange!60!black,
+      minimum width=8.0cm, minimum height=5.0cm] (buf) at (0,-3.6) {};
+
+\node[font=\sffamily\bfseries] at (0,-2.0) {BOUNDED FRAME BUFFER};
+
+% frame slots (FIFO queue, capacity = 3)
+\node[block, fill=white, minimum width=1.3cm, minimum height=0.8cm] (s1) at (-1.5,-3.3) {$F_{10}$};
+\node[block, fill=white, minimum width=1.3cm, minimum height=0.8cm] (s2) at (0,-3.3)    {$F_{11}$};
+\node[block, fill=white, minimum width=1.3cm, minimum height=0.8cm] (s3) at (1.5,-3.3)  {$F_{12}$};
+\draw[->,thin] (s1.east) -- (s2.west);
+\draw[->,thin] (s2.east) -- (s3.west);
+
+\node[font=\sffamily\scriptsize] at (-1.5,-3.98) {oldest};
+\node[font=\sffamily\scriptsize] at (1.5,-3.98)  {newest};
+
+\node[font=\sffamily\footnotesize] at (0,-4.6) {Fixed capacity: 6 frames};
+\node[font=\sffamily\footnotesize, align=center] at (0,-5.2)
+      {Normal: keep incoming frames\\Overload: remove oldest frames, keep newest frames};
+
+% eviction policy (dashed arrow staying inside the buffer)
+\draw[dashed, thick, ->] (s1.west) -- ++(-2.3,0)
+      node[pos=1, above=5pt, anchor=south east, align=right,
+           font=\sffamily\scriptsize] {remove oldest\\on overload};
+
+% camera -> buffer
+\draw[flow] (cam.south) -- (buf.north)
+      node[midway, right=4pt, font=\sffamily\footnotesize] {incoming frames};
+
+% ================= 3. PRIORITY-AWARE SCHEDULER =================
+\node[block, fill=violet!10, draw=violet!60!black,
+      minimum width=6.4cm, minimum height=1.2cm] (sched) at (0,-7.25)
+      {\textbf{PRIORITY-AWARE TASK SCHEDULER}\\[1pt]
+       {\footnotesize decides which tasks run first}};
+
+\draw[flow] (buf.south) -- (sched.north)
+      node[midway, right=4pt, font=\sffamily\footnotesize] {most recent available frame};
+
+% distribution bus to the three priority classes
+\coordinate (bus) at (0,-8.35);
+\draw[thick] (sched.south) -- (bus);
+\draw[thick] (-5.7,-8.35) -- (5.7,-8.35);
+\foreach \x in {-5.7,0,5.7} \fill (\x,-8.35) circle (1.8pt);
+
+% ================= 4. PRIORITY CLASSES =================
+\node[block, fill=red!10, draw=red!60!black,
+      minimum width=4.7cm, minimum height=3.0cm] (high) at (-5.7,-10.35)
+      {\textbf{HIGH PRIORITY}\\[2pt]
+       {\footnotesize Body segmentation}\\
+       {\footnotesize Pose detection}\\[2pt]
+       {\scriptsize\itshape tracks the user's current position}};
+
+\node[block, fill=yellow!15, draw=yellow!55!black,
+      minimum width=4.7cm, minimum height=3.0cm] (med) at (0,-10.35)
+      {\textbf{MEDIUM PRIORITY}\\[2pt]
+       {\footnotesize Clothing generation}\\
+       {\footnotesize Rendering}\\[2pt]
+       {\scriptsize\itshape runs after body data is available}};
+
+\node[block, fill=gray!12, draw=gray!60,
+      minimum width=4.7cm, minimum height=3.0cm] (low) at (5.7,-10.35)
+      {\textbf{LOW PRIORITY}\\[2pt]
+       {\footnotesize Logging}\\
+       {\footnotesize Background storage}\\
+       {\footnotesize Cleanup}\\[2pt]
+       {\scriptsize\itshape does not affect the live display}};
+
+\draw[flow] (-5.7,-8.35) -- (high.north);
+\draw[flow] (0,-8.35)    -- (med.north);
+\draw[flow] (5.7,-8.35)  -- (low.north);
+
+% ================= 5. RENDERED OUTPUT =================
+\node[block, fill=teal!10, draw=teal!60!black,
+      minimum width=3.8cm, minimum height=1.15cm] (out) at (-2.85,-13.3)
+      {\textbf{RENDERED OUTPUT}};
+
+\draw[flow] (high.south) -- (out.north west);
+\draw[flow] (med.south)  -- (out.north east);
+
+% ================= 6. DISPLAY / DATA MANAGEMENT =================
+\node[block, fill=cyan!10, draw=cyan!60!black,
+      minimum width=3.4cm, minimum height=1.15cm] (disp) at (-5.7,-15.45)
+      {\textbf{DISPLAY}};
+
+\node[block, fill=purple!8, draw=purple!55!black,
+      minimum width=4.8cm, minimum height=1.4cm] (dm) at (0,-15.55)
+      {\textbf{DATA MANAGEMENT}\\[1pt]
+       {\scriptsize separates session data from saved data}};
+
+\draw[flow] (out.south) -- (disp.north);
+\draw[flow] (out.south) -- (dm.north);
+
+% ================= 7. TEMPORARY / PERSISTENT DATA =================
+\node[block, fill=orange!8, draw=orange!55!black,
+      minimum width=4.5cm, minimum height=2.5cm] (tmp) at (-2.4,-18.2)
+      {\textbf{TEMPORARY DATA}\\[2pt]
+       {\scriptsize camera frames, depth data,}\\
+       {\scriptsize pose data, intermediate AI results}};
+
+\node[block, fill=green!8, draw=green!50!black,
+      minimum width=4.5cm, minimum height=2.5cm] (per) at (2.4,-18.2)
+      {\textbf{PERSISTENT DATA}\\[2pt]
+       {\scriptsize selected outfit renderings,}\\
+       {\scriptsize saved results, user settings}};
+
+\draw[flow] (dm.south) -- (tmp.north);
+\draw[flow] (dm.south) -- (per.north);
+
+% ================= 8. HARDWARE TARGETS =================
+\node[block, fill=gray!12, draw=gray!60,
+      minimum width=4.5cm, minimum height=1.15cm] (ram) at (-2.4,-20.9)
+      {\textbf{LPDDR4 RAM}\\[1pt]
+       {\scriptsize volatile -- released after use}};
+
+\node[block, fill=gray!12, draw=gray!60,
+      minimum width=4.5cm, minimum height=1.15cm] (ssd) at (2.4,-20.9)
+      {\textbf{SSD}\\[1pt]
+       {\scriptsize non-volatile -- controlled, batched writes}};
+
+\draw[flow] (tmp.south) -- (ram.north);
+\draw[flow] (per.south) -- (ssd.north);
+
+\end{tikzpicture}}
+\caption{Proposed resource-aware architecture for the AI-generated fashion
+mirror. The architecture controls incoming camera frames using a bounded
+buffer, prioritizes time-sensitive processing tasks, and separates temporary
+data stored in RAM from persistent data written to the SSD.}
+\label{fig:fashion-mirror-architecture}
+\end{figure}
+
+\end{document}
