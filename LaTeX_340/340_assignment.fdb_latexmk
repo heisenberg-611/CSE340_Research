@@ -1,6 +1,6 @@
 # Fdb version 4
-["pdflatex"] 1787919112.76489 "/Users/dhrubojyoti/Documents/Media/Books/BRACU/8th Semester/CSE340/Research/LaTeX_340/340_assignment.tex" "340_assignment.pdf" "340_assignment" 1787919113.48946 0
-  "/Users/dhrubojyoti/Documents/Media/Books/BRACU/8th Semester/CSE340/Research/LaTeX_340/340_assignment.tex" 1787919112.57895 15691 19232c9ac22c9d57bb7ec72c25ab81ac ""
+["pdflatex"] 1787919394.11744 "/Users/dhrubojyoti/Documents/Media/Books/BRACU/8th Semester/CSE340/Research/LaTeX_340/340_assignment.tex" "340_assignment.pdf" "340_assignment" 1787919394.89691 0
+  "/Users/dhrubojyoti/Documents/Media/Books/BRACU/8th Semester/CSE340/Research/LaTeX_340/340_assignment.tex" 1787919393.9077 15705 39a13b466d52bedb76dcda0813528f32 ""
   "/usr/local/texlive/2026/texmf-dist/fonts/enc/dvips/base/8r.enc" 1165713224 4850 80dc9bab7f31fb78a000ccfed0e27cab ""
   "/usr/local/texlive/2026/texmf-dist/fonts/map/fontname/texfonts.map" 1577235249 3524 cb3e574dea2d1052e39280babc910dc8 ""
   "/usr/local/texlive/2026/texmf-dist/fonts/tfm/adobe/symbol/psyr.tfm" 1136768653 1408 5937f58aa508ea2cea4901c07d10f5fe ""
@@ -168,9 +168,9 @@
   "/usr/local/texlive/2026/texmf-var/fonts/map/pdftex/updmap/pdftex.map" 1787839446 5573038 b99aad5e4898a9034e953632f940512b ""
   "/usr/local/texlive/2026/texmf-var/web2c/pdftex/pdflatex.fmt" 1787839435 3636771 580e0ec22df229a5a642ac0e00074389 ""
   "/usr/local/texlive/2026/texmf.cnf" 1774209515 577 648cd9f92f9c0eac486f4c71c85cfbbe ""
-  "340_assignment.aux" 1787919113.43395 2672 c86d384a3cd3e2b8e6fbf15382511903 "pdflatex"
-  "340_assignment.out" 1787919113.43458 653 4a40fa02c32b0c6772679a11ce877242 "pdflatex"
-  "340_assignment.tex" 1787919112.57895 15691 19232c9ac22c9d57bb7ec72c25ab81ac ""
+  "340_assignment.aux" 1787919394.83763 2672 c86d384a3cd3e2b8e6fbf15382511903 "pdflatex"
+  "340_assignment.out" 1787919394.83817 653 4a40fa02c32b0c6772679a11ce877242 "pdflatex"
+  "340_assignment.tex" 1787919393.9077 15705 39a13b466d52bedb76dcda0813528f32 ""
   (generated)
   "340_assignment.aux"
   "340_assignment.log"
